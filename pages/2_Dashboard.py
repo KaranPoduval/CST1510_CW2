@@ -8,6 +8,8 @@ from app_model.db import connect_database
 from app_model.records import get_all_records
 from app_model.session import require_login
 
+import pandas as pd
+
 st.set_page_config(page_title="Dashboard", layout="wide")
 require_login()
 
@@ -49,5 +51,26 @@ left.bar_chart(df[category].value_counts())
 right.subheader(f"Average {value} per {category}")
 right.bar_chart(df.groupby(category)[value].mean())
 
-st.subheader(f"Every row: {value}")
-st.line_chart(df[value].reset_index(drop=True))
+# st.subheader(f"Every row: {value}")
+# st.line_chart(df[value].reset_index(drop=True))
+
+st.subheader(f"{value} over time")
+
+plot_df = df.copy()
+if pd.api.types.is_numeric_dtype(plot_df["time"]):
+    # numbers: assumes milliseconds since 1970
+    plot_df["time"] = pd.to_datetime(plot_df["time"], unit="ms")
+else:
+    plot_df["time"] = pd.to_datetime(plot_df["time"], errors="coerce")
+
+plot_df = plot_df.dropna(subset=["time"]).sort_values("time")
+
+# every event as its own dot
+st.scatter_chart(plot_df, x="time", y=value, x_label="Time", y_label=value)
+
+# a cleaner trend: one point per day
+period = st.radio("Summarise by", ["Average", "Highest", "Count"], horizontal=True)
+method = {"Average": "mean", "Highest": "max", "Count": "count"}[period]
+daily = plot_df.set_index("time")[value].resample("D").agg(method)
+
+st.line_chart(daily, x_label="Date", y_label=f"{period} {value}")
