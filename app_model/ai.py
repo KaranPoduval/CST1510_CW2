@@ -1,5 +1,5 @@
 """
-ai.py - Week 12: ask an AI model questions about your own data.
+ai.py - asks an AI model questions about the earthquake data.
 
 Groq (free tier) and OpenAI both use the `openai` library, so the code is the same.
 Only the settings below change.
@@ -13,8 +13,7 @@ AI_SETTINGS = {
     "groq":   {"base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b"},
     "openai": {"base_url": None,                              "model": "gpt-4o-mini"},
 }
-# Model names change over time. If you get a "model not found" error, look at the
-# provider's current model list and paste a current name into "model" above.
+# Model names change over time. If there's a "model not found" error, put a current name in "model" above
 
 SYSTEM_PROMPT = (
     "You are a careful data assistant inside a small app. You are given a summary "
@@ -26,8 +25,7 @@ SYSTEM_PROMPT = (
 def build_data_summary(df, sample_rows=5):
     """Turn a DataFrame into a short piece of text the AI can read.
 
-    We send a SUMMARY, not the whole table: it is cheaper and faster,
-    and it keeps the rest of your data private.
+    Sending 17,000 rows with every question would be slow and too much for the AI to read.
     """
     lines = [f"The dataset has {len(df)} rows and these columns: {', '.join(df.columns)}."]
 
@@ -37,7 +35,7 @@ def build_data_summary(df, sample_rows=5):
         lines.append(numbers.describe().loc[["count", "mean", "min", "max"]].round(2).to_string())
 
     for column in df.select_dtypes(exclude="number").columns:
-        if 1 < df[column].nunique() <= 20:                       # a short list of categories
+        if 1 < df[column].nunique() <= 20: # Skips columns like place, which have too many different values to list
             counts = df[column].value_counts().head(10)
             lines.append(f"Rows per {column}: " + ", ".join(f"{k}: {v}" for k, v in counts.items()))
 

@@ -1,7 +1,7 @@
 """
-load_data.py - Week 10: fill the database. Safe to run again.
+load_data.py - copies the earthquakes from DATA/raw.csv into the database.
 
-Run it:  python load_data.py
+Run it:  python load_data.py   (replaces the records table, so changes made on the Manage page are lost)
 """
 
 from pathlib import Path

@@ -1,0 +1,4 @@
+# The look of the app. Dark matches the map, and orange matches the dots
+[theme]
+base = "dark"
+primaryColor = "#ff8c1a"
