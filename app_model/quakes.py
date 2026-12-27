@@ -5,8 +5,10 @@ quakes.py - loads the earthquakes from the database, plus the filters that sever
 import pandas as pd
 import streamlit as st
 
-from app_model.db import connect_database
-from app_model.records import get_all_records
+from app_model.db import DB_PATH, connect_database
+from app_model.records import get_all_records, load_csv
+
+CSV_PATH = DB_PATH.parent / "raw.csv" 
 
 WINDOWS = {"1 day": 1, "7 days": 7, "30 days": 30, "90 days": 90, "1 year": 365}     # Text on the button: number of days
 
@@ -29,6 +31,9 @@ def load_quakes():
         quakes = get_all_records(conn)
     except Exception: # The records table doesn't exist until load_data.py has been run
         quakes = pd.DataFrame()
+        if CSV_PATH.exists():
+            load_csv(conn, CSV_PATH)
+            quakes = get_all_records(conn)
     conn.close()
 
     if not quakes.empty:
