@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 from app_model.db import connect_database
 from app_model.schema import create_shakemap_table
-from app_model.shakemaps import is_saved, save_shakemap
+from app_model.shakemaps import is_saved, save_shakemap, save_to_file
 from fetch_data import URL, get_data
 
 # ---- Settings --------------------------------------------------------------------
@@ -111,6 +111,7 @@ def main():
         totals[result] += 1 # result is one of the three keys above
         print(f"[{number}/{len(quakes)}] {result:<7} {describe(quake)}")
 
+    save_to_file(conn)
     conn.close()
     print(f"Done: {totals['saved']} saved, {totals['skipped']} already saved, {totals['failed']} failed.")
 

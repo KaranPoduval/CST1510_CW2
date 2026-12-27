@@ -16,7 +16,7 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.quakes import WINDOWS, at_least_magnitude, in_time_window, load_quakes, stop_if_empty
 from app_model.schema import create_shakemap_table
-from app_model.shakemaps import ShakingZones, get_saved_ids, load_shakemap
+from app_model.shakemaps import ShakingZones, get_saved_ids, load_from_file, load_shakemap
 
 SMALLEST_MAGNITUDE = 3.5     # The smallest quakes in the data
 PIXELS = pdk.types.String("pixels")     # Without String, pydeck thinks "pixels" is the name of a column
@@ -35,6 +35,8 @@ def load_shakemap_ids():
     """Get the ids of every quake that has a ShakeMap saved."""
     conn = connect_database()
     create_shakemap_table(conn) # In case fetch_shakemaps.py hasn't been run yet
+    if not get_saved_ids(conn): # Empty table, which happens when the app is deployed
+        load_from_file(conn)
     saved_ids = get_saved_ids(conn)
     conn.close()
     return saved_ids

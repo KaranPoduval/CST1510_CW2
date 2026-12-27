@@ -11,8 +11,10 @@ fetch_shakemaps.py downloads the files and saves them here, then views/map.py lo
 import json
 
 import pydeck as pdk
+from app_model.db import DB_PATH
 
 TABLE = "shakemaps"
+SHAKEMAP_FILE = DB_PATH.parent / "shakemaps.json"
 CORNER_SIZE = 0.2            # Each corner area is 20% of the ShakeMap's width and height
 # The "" is a filler, so that ROMAN_NUMERALS[4] gives "IV"
 ROMAN_NUMERALS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
@@ -54,7 +56,23 @@ def load_shakemap(conn, quake_id):
         return None
     return json.loads(row[0]) # Turn the text back into a dictionary
 
+def save_to_file(conn):
+    """Copy every ShakeMap from the table into shakemaps.json."""
+    shakemaps = {} # Quake id: its shaking zones
+    for quake_id in get_saved_ids(conn):
+        shakemaps[quake_id] = load_shakemap(conn, quake_id)
+    with open(SHAKEMAP_FILE, "w") as f:
+        json.dump(shakemaps, f)
 
+
+def load_from_file(conn):
+    """Fill the table from shakemaps.json, if the file exists."""
+    if SHAKEMAP_FILE.exists():
+        with open(SHAKEMAP_FILE) as f:
+            shakemaps = json.load(f)
+        for quake_id, zones in shakemaps.items():
+            save_shakemap(conn, quake_id, zones)
+            
 # ---- Helpers for the ShakingZones class -------------------------------------
 
 def hex_to_rgb(hex_colour):
