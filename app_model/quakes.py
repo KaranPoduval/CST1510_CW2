@@ -32,8 +32,10 @@ def load_quakes():
     except Exception: # The records table doesn't exist until load_data.py has been run
         quakes = pd.DataFrame()
         if CSV_PATH.exists():
+            # Uses the load_csv function to create the table, then reads it back into a pandas table
             load_csv(conn, CSV_PATH)
             quakes = get_all_records(conn)
+            
     conn.close()
 
     if not quakes.empty:
